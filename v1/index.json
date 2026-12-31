@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "base": "https://furukawa1020.github.io/fugu-model/v1/",
+  "sprites": {
+    "pet": "fugu.svg",
+    "swim": "swim.svg",
+    "puff": "puff.svg",
+    "sleep": "sleep.svg",
+    "balloon": "balloon.svg",
+    "still": "still.svg"
+  },
+  "previews": {
+    "swim": "3d.webp",
+    "turn": "turn.webp",
+    "puff": "puff.webp"
+  },
+  "model": {
+    "file": "fugu.glb",
+    "clips": {"Swim": 8, "Puff": 4, "Blink": 2, "Sleep": 4, "Turn": 8},
+    "durationUnit": "seconds"
+  }
+}
