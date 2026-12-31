@@ -1,0 +1,7 @@
+title: FUGU
+lang: ja
+url: https://furukawa1020.github.io
+baseurl: /fugu-model
+theme: null
+plugins:
+  - jekyll-seo-tag
