@@ -1,0 +1,16 @@
+{
+  "version":1,
+  "base":"https://furukawa1020.github.io/fugu-model/api/v1/",
+  "model":"https://furukawa1020.github.io/fugu-model/api/v1/3d.json",
+  "openapi":"https://furukawa1020.github.io/fugu-model/api/v1/openapi.json",
+  "actions":{
+    "pet":{"url":"https://furukawa1020.github.io/fugu-model/api/v1/pet.svg","metadata":"https://furukawa1020.github.io/fugu-model/api/v1/pet.json"},
+    "swim":{"url":"https://furukawa1020.github.io/fugu-model/api/v1/swim.svg","metadata":"https://furukawa1020.github.io/fugu-model/api/v1/swim.json"},
+    "puff":{"url":"https://furukawa1020.github.io/fugu-model/api/v1/puff.svg","metadata":"https://furukawa1020.github.io/fugu-model/api/v1/puff.json"},
+    "blink":{"url":"https://furukawa1020.github.io/fugu-model/api/v1/blink.svg","metadata":"https://furukawa1020.github.io/fugu-model/api/v1/blink.json"},
+    "dash":{"url":"https://furukawa1020.github.io/fugu-model/api/v1/dash.svg","metadata":"https://furukawa1020.github.io/fugu-model/api/v1/dash.json"},
+    "sleep":{"url":"https://furukawa1020.github.io/fugu-model/api/v1/sleep.svg","metadata":"https://furukawa1020.github.io/fugu-model/api/v1/sleep.json"},
+    "balloon":{"url":"https://furukawa1020.github.io/fugu-model/api/v1/balloon.svg","metadata":"https://furukawa1020.github.io/fugu-model/api/v1/balloon.json"},
+    "still":{"url":"https://furukawa1020.github.io/fugu-model/api/v1/still.svg","metadata":"https://furukawa1020.github.io/fugu-model/api/v1/still.json"}
+  }
+}

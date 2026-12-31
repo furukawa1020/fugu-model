@@ -1,0 +1,5 @@
+{"version":1,"mode":"dash","url":"https://furukawa1020.github.io/fugu-model/api/v1/dash.svg","contentType":"image/svg+xml","animated":true,"variants":{
+  "slow":{"speed":0.500000,"left":"https://furukawa1020.github.io/fugu-model/api/v1/dash/slow/left.svg","right":"https://furukawa1020.github.io/fugu-model/api/v1/dash/slow/right.svg"},
+  "normal":{"speed":1.000000,"left":"https://furukawa1020.github.io/fugu-model/api/v1/dash/normal/left.svg","right":"https://furukawa1020.github.io/fugu-model/api/v1/dash/normal/right.svg"},
+  "fast":{"speed":2.000000,"left":"https://furukawa1020.github.io/fugu-model/api/v1/dash/fast/left.svg","right":"https://furukawa1020.github.io/fugu-model/api/v1/dash/fast/right.svg"}
+}}

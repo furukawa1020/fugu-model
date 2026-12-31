@@ -1,0 +1,7 @@
+{
+  "version":1,
+  "url":"https://furukawa1020.github.io/fugu-model/v1/fugu.glb",
+  "contentType":"model/gltf-binary",
+  "clips":["Swim","Puff","Blink","Sleep","Turn"],
+  "previews":{"swim":"https://furukawa1020.github.io/fugu-model/v1/3d.webp","puff":"https://furukawa1020.github.io/fugu-model/v1/puff.webp","turn":"https://furukawa1020.github.io/fugu-model/v1/turn.webp"}
+}
