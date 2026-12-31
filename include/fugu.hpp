@@ -7,7 +7,7 @@
 #include <locale>
 
 namespace fugu {
-enum class Mode { pet, swim, puff, sleep, still };
+enum class Mode { pet, swim, puff, sleep, still, balloon };
 struct Options {
     Mode mode = Mode::pet;
     double speed = 1.0;
@@ -90,10 +90,17 @@ struct Score {
         else {
             o<<track("scale","1 1;1 1;1 .13;1 .13;1 1;1 1;1 .14;1 1;1 1;1 .13;1 .13;1 1;1 1",
                 8.7,"0;.152;.162;.177;.191;.62;.633;.647;.67;.68;.697;.713;1");
+            o<<"<g>"<<track("scale","1 1;1 1;1 .14;1 .14;1 1;1 1",puff?4.1:12.7,puff?"0;.02;.04;.08;.11;1":"0;.277;.283;.297;.307;1");
             if(interactive) o<<track("scale","1 1;1 .12;1 .12;1 1;1 1",2.55,"0;.04;.16;.21;1",tap)
                 <<track("scale","1 1;1 .13;1 .13;1 1",4,"0;.052;.95;1",snooze);
-            o<<R"_(<path fill="#09090e" d="M-3 -3h1v-1h4v1h1v5h-1v1h-4V2h-1z"/><path fill="white" d="M-2 -3h2v2h-2z">)_"
-                <<track("translate","0 0;0 0;1.7 .8;1.7 .8;0 0;0 0",6.3,"0;.26;.29;.48;.53;1")<<"</path>";
+            o<<R"_(<path fill="#09090e" d="M-3 -3h1v-1h4v1h1v5h-1v1h-4V2h-1z"/><g>)_"
+             <<track("opacity","1;0;1;0;1;0;1;1",8.7,"0;.159;.186;.628;.642;.675;.71;1",{},"discrete")
+             <<R"_(<path fill="white" d="M-2 -3h2v2h-2z">)_"
+             <<track("opacity","1;0;1;1",puff?4.1:12.7,puff?"0;.03;.09;1":"0;.28;.307;1",{},"discrete")
+             <<track("translate","0 0;0 0;1.7 .8;1.7 .8;0 0;0 0",6.3,"0;.26;.29;.48;.53;1");
+            if(interactive)o<<track("opacity","0;1",.46,"0;.92",tap,"discrete")
+                            <<track("opacity","0;1",4,"0;.99",snooze,"discrete");
+            o<<"</path></g></g>";
         }
         o<<R"_(</g></g><path fill="#09090e" d="M16 24h3v1h-3zM19 23h1v1h-1z">)_";
         if(!nap) {
@@ -114,21 +121,55 @@ struct Score {
         return o.str();
     }
 
+    // Turn via a front-facing drawing. Flipping only while the profile is
+    // invisible avoids a one-pixel silhouette when the fish changes direction.
+    string turn(bool lane) const {
+        const double cycle=lane?14:19;
+        const string times=lane?"0;.224;.256;.724;.756;1":"0;.211;.239;.687;.715;1";
+        std::ostringstream o;
+        o<<"<g opacity=\"0\">"<<track("opacity","0;1;0;1;0;0",cycle,times,{},"discrete")
+         <<layer("translate","0 -1;0 1;0 -1",2.3)
+         <<R"_(<path fill="#a66aff" d="M-3 -13v-5h2v-2h4v7z"/>
+<path fill="#b7ff35" d="M-5 -15H5v1h4v2h3v3h2v4h2V5h-2v4h-3v3H7v2H-7v-2h-4V9h-3V5h-2V-5h2v-4h2v-3h3v-2h4zM-10 -11v-4h1v2h2zM7 -13h2v-2h1v4z"/>
+<path fill="#faf8ff" d="M-14 4h5v1H9V4h5v4h-3v3H7v2H-7v-2h-4V8h-3zM-8 -11h3v1h-3z"/>
+<path fill="#09090e" d="M-2 1h4v1h-4zM-3 0h1v1h-1zM2 0h1v1H2zM-1 -11h2v2h-2zM3 -9h1v1H3z"/>
+<g>)_";
+        if(interactive)o<<track("scale","1 1;1 .14;1 .14;1 1",4,"0;.052;.95;1","nap.click");
+        for(int x:{-8,8}) {
+            o<<"<g transform=\"translate("<<x<<" -2)\">"
+             <<R"_(<path fill="#09090e" d="M-3 -3h1v-1h4v1h1v5h-1v1h-4V2h-1z"/><path fill="#fff" d="M-2 -3h2v2h-2z"/></g>)_";
+        }
+        o<<R"_(</g><path fill="#a66aff" d="M-11 2h5v1h-5zM6 2h5v1H6z"/>)_";
+        for(int side:{-1,1})o<<"<g transform=\"scale("<<side<<" 1)\"><g>"
+            <<track("rotate","-12 14 2;18 14 2;-12 14 2",.48)
+            <<R"_(<path fill="#a66aff" d="M14 0h5v1h2v3h-2v1h-5z"/><path fill="#7136be" d="M15 3h4v1h-4z"/></g></g>)_";
+        o<<"</g></g><g>"<<track("opacity","1;0;1;0;1;1",cycle,times,{},"discrete")
+         <<track("scale","1 1;-1 1;1 1;1 1",cycle,lane?"0;.24;.74;1":"0;.225;.701;1",{},"discrete");
+        return o.str();
+    }
+
     string sprite(Mode mode) const {
         std::ostringstream o;
         const bool lane=mode==Mode::swim;
+        if(mode==Mode::balloon) {
+            o<<R"_(<path fill="#a66aff" d="M-46 -20H-4v2h2v2h2v17h2v2h3v2h4v2H3V6H0V5h-2v1h-44V4h-2V2h-2v-18h2v-2h2z"/>
+<path fill="#fff" d="M-46 -21H-4v2h2v2h2V0h2v2h3v2h4v2H3V5H0V4h-2v1h-44V3h-2V1h-2v-18h2v-2h2z"/>
+<path fill="#b7ff35" d="M9 -20h1v2h2v1h-2v2H9v-2H7v-1h2zM52 11h1v2h2v1h-2v2h-1v-2h-2v-1h2z"><animate attributeName="opacity" values="1;.3;1" dur=")_"<<sec(2.6)<<R"_(" repeatCount="indefinite"/></path>
+<path fill="#a66aff" d="M51 -19h1v1h1v1h-1v1h-1v-1h-1v-1h1z"><animate attributeName="opacity" values=".5;1;.5" dur=")_"<<sec(2)<<R"_(" repeatCount="indefinite"/></path>
+<g transform="translate(33 1)"><g transform="scale(.88)">)_";
+        }
         if(lane) {
             o<<layer("translate","0 0;-58 2;-68 -2;-68 -2;-54 -4;0 0;58 3;68 1;68 1;54 -3;0 0",14,"0;.18;.22;.26;.3;.5;.68;.72;.76;.8;1")
-             <<layer("scale","1 1;1 1;.2 1;-1 1;-1 1;-.2 1;1 1;1 1",14,"0;.222;.24;.258;.722;.74;.758;1");
+             <<turn(true);
         }
-        if(mode!=Mode::still) for(int i=0;i<3;++i) {
+        if(mode!=Mode::still&&mode!=Mode::balloon) for(int i=0;i<3;++i) {
             o<<"<g opacity=\"0\" fill=\"none\" stroke=\"#ad84ff\" stroke-width=\".65\">"
              <<"<animateTransform attributeName=\"transform\" type=\"translate\" values=\"-21 1;-24 -2;-26 -7;-25 -12;-29 -20\" dur=\""<<sec(3.9+i*.27)<<"\" begin=\"-"<<sec(.5+i*1.5)<<"\" repeatCount=\"indefinite\"/>"
              <<"<animate attributeName=\"opacity\" values=\"0;.8;.6;0;0\" keyTimes=\"0;.07;.33;.56;1\" dur=\""<<sec(3.9+i*.27)<<"\" begin=\"-"<<sec(.5+i*1.5)<<"\" repeatCount=\"indefinite\"/>"
              <<"<path d=\"M-1 -1h2v2h-2z\" transform=\"scale("<<(i==1?"1.5":".85")<<")\"/></g>";
         }
         o<<fish(mode);
-        if(lane)o<<"</g></g>";
+        if(lane||mode==Mode::balloon)o<<"</g></g>";
         return o.str();
     }
 };
@@ -138,9 +179,32 @@ inline std::string svg(Options options = {}) {
         throw std::invalid_argument("speed must be in [0.1,5]");
     bool lane=options.mode==Mode::swim;
     detail::Score score{options.speed,options.mode==Mode::still,false};
-    std::string box=lane?"-108 -38 216 76":"-34 -34 68 68";
+    std::string box=lane?"-108 -38 216 76":options.mode==Mode::balloon?"-58 -31 122 62":"-34 -34 68 68";
     return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\""+box+
         "\" role=\"img\" shape-rendering=\"crispEdges\"><title>FUGU</title><g transform=\"scale("+
         (options.mirror?"-1":"1")+" 1)\">"+score.sprite(options.mode)+"</g></svg>\n";
+}
+
+// A short, single-line UTF-8 caption. Keep the speech balloon empty by default.
+inline std::string balloon(const std::string& caption = {}, double speed = 1) {
+    auto art = svg({Mode::balloon,speed});
+    if(caption.empty())return art;
+    std::string escaped;
+    unsigned count=0;
+    for(unsigned char ch:caption){
+        if(ch<32)throw std::invalid_argument("caption must be a single line");
+        if((ch&0xc0)!=0x80)++count;
+        if(ch=='&')escaped+="&amp;";
+        else if(ch=='<')escaped+="&lt;";
+        else if(ch=='>')escaped+="&gt;";
+        else escaped+=static_cast<char>(ch);
+    }
+    if(count>12)throw std::invalid_argument("caption must fit in 12 characters");
+    int size=count<=5?7:count<=6?6:count<=8?5:count<=10?4:3;
+    art.insert(art.rfind("</svg>"),
+        "<text x=\"-25\" y=\"-8\" text-anchor=\"middle\" dominant-baseline=\"central\" "
+        "font-weight=\"bold\" font-family=\"sans-serif\" fill=\"#09090e\" font-size=\""+
+        std::to_string(size)+"\">"+escaped+"</text>");
+    return art;
 }
 } // fugu
