@@ -38,7 +38,7 @@ void verify(const string& doc) {
     }
 }
 int main(){
-    for(auto m:{Mode::pet,Mode::swim,Mode::puff,Mode::sleep,Mode::still,Mode::balloon}) {
+    for(auto m:{Mode::pet,Mode::swim,Mode::puff,Mode::sleep,Mode::still,Mode::balloon,Mode::dash,Mode::blink}) {
         string a=svg({m});
         verify(a);verify(svg({m,.45,true}));
         assert((a.find("<animate")==string::npos)==(m==Mode::still));
@@ -53,6 +53,9 @@ int main(){
     assert(balloon()==svg({Mode::balloon}));
     try{balloon("1234567890123");assert(false);}catch(const std::invalid_argument&){}
     assert(read("v1/fugu.svg")==svg());
+    assert(svg({Mode::dash})!=svg({Mode::swim}));
+    assert(svg({Mode::blink})!=svg({Mode::pet}));
+    assert(svg({Mode::blink}).find("1.16 1.49")==string::npos);
     assert(read("v1/fugu.glb").substr(0,4)=="glTF");
     using namespace fugu::volume;
     Model model=make_model();

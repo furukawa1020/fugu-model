@@ -6,6 +6,24 @@
 
 尾を振って泳ぎ、折り返すときにはこちらを向きます。水槽のフグをタップすると、目をきゅっと閉じて膨らみます。
 
+## APIから呼び出す
+
+公開APIはキー不要のHTTP GETです。[動きの一覧](https://furukawa1020.github.io/fugu-model/api/v1/index.json) ・ [OpenAPI 仕様](https://furukawa1020.github.io/fugu-model/api/v1/openapi.json) ・ [使い方とレスポンス例](API.md)
+
+```sh
+base=https://furukawa1020.github.io/fugu-model/api/v1
+curl -fsSL "$base/swim/fast/right.svg" -o fugu.svg
+curl -fsSL "$base/puff.json"
+```
+
+画像のURLは `/{動き}/{速さ}/{最初の向き}.svg` です。`swim/fast/right.svg` は右向きから2倍速で泳ぎ始めます。`puff.svg` のように動きだけでも指定できます。
+
+- 動きは `pet`、`swim`、`puff`、`blink`、`dash`、`sleep`、`balloon`、`still` の8種類です。
+- 速さは `slow`、`normal`、`fast`、向きは `left`、`right` です。静止画は `normal` のみ対応します。
+- 3Dモデルとプレビューは [3d.json](https://furukawa1020.github.io/fugu-model/api/v1/3d.json) から取得できます。
+
+GitHub Pagesではパス指定で用意済みの画像を取得します。自由なセリフや小数の速度を指定する場合は、リポジトリで `make serve` を実行して [C++の動的API](API.md#セリフと小数の速度を指定する) を起動してください。
+
 ## 画像を1つ置く
 
 サイトの画像URL欄に次のアドレスを貼ると、透明な横長の枠をフグが往復します。
@@ -47,7 +65,7 @@ int main() {
 }
 ```
 
-`fugu::svg({mode, speed, mirror})` はSVG文字列を返します。モードは `pet`、`swim`、`puff`、`sleep`、`balloon`、`still` の6種類。速度は0.1〜5倍で、左右反転は初期値が `false` です。`fugu::balloon()` は空の吹き出しを返します。文字を入れる場合はUTF-8で1行12文字までです。
+`fugu::svg({mode, speed, mirror})` はSVG文字列を返します。モードは上のAPIと同じ8種類です。速度は0.1〜5倍で、左右反転は初期値が `false` です。`fugu::balloon()` は空の吹き出しを返します。文字を入れる場合はUTF-8で1行12文字までです。
 
 Web用の静的な配布先一覧は [v1/index.json](https://furukawa1020.github.io/fugu-model/v1/index.json) から取得できます。`base` に各ファイル名をつなげてください。クエリで任意の値を実行する機能はありません。
 
@@ -97,6 +115,9 @@ cl /std:c++17 /EHsc /utf-8 /O2 src\terminal.cpp /Fe:fugu.exe
 | コマンド | 内容 |
 | --- | --- |
 | `make site` | 2D画像と両デモのSVGを生成 |
+| `make api` | 公開APIのSVGとJSONを再生成 |
+| `make serve` | C++のHTTPサーバーを127.0.0.1で起動 |
+| `make check-api` | 公開プリセットと動的APIの応答をローカルで検証 |
 | `make mesh` | GLBを生成 |
 | `make previews` | libwebpで立体のアニメーションと8方向のプレビューを生成 |
 | `make assets` | 全素材を再生成 |

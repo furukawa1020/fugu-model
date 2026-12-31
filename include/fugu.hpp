@@ -7,7 +7,7 @@
 #include <locale>
 
 namespace fugu {
-enum class Mode { pet, swim, puff, sleep, still, balloon };
+enum class Mode { pet, swim, puff, sleep, still, balloon, blink, dash };
 struct Options {
     Mode mode = Mode::pet;
     double speed = 1.0;
@@ -41,6 +41,9 @@ struct Score {
     }
     string fish(Mode mode) const {
         const bool nap=mode==Mode::sleep, puff=mode==Mode::puff;
+        const bool dash=mode==Mode::dash;
+        const bool inflate_body=!nap && mode!=Mode::blink && !dash;
+        const double eyelid_cycle=mode==Mode::blink ? 3.8 : 8.7;
         const string tap="pet.click;puff.click";
         const string snooze="nap.click";
         std::ostringstream o;
@@ -52,10 +55,11 @@ struct Score {
              <<layer("rotate","0;10;-8;-3;3;0",1.4,"0;.18;.28;.59;.76;1","dash.click")
              <<layer("rotate","0;-9;-12;-7;-10;0",4,{},snooze);
         }
-        o<<layer("scale","1 1;.99 1.025;1 1;1.012 .981;1 1",nap?4.2:2.3);
+        if(dash)o<<layer("scale","1 1;1.1 .87;1 1;.96 1.06;1 1",1.4);
+        else o<<layer("scale","1 1;.99 1.025;1 1;1.012 .981;1 1",nap?4.2:2.3);
         // An anticipatory squeeze, expansion, overshoot, hold and two rebounds.
         const string inflate="1 1;.96 .9;1.07 1.27;1.16 1.49;1.13 1.4;1.14 1.43;1.14 1.41;1.04 1.12;.98 .94;1.01 1.025;1 1";
-        if(!nap) {
+        if(inflate_body) {
             o<<"<g>";
             if(puff) o<<track("scale",inflate+";1 1",4.1,"0;.04;.09;.15;.21;.26;.49;.59;.64;.72;.78;1");
             else o<<track("scale","1 1;"+inflate+";1 1",12.7,"0;.27;.287;.303;.32;.34;.36;.415;.447;.46;.484;.5;1");
@@ -65,8 +69,8 @@ struct Score {
         }
         o<<R"_(<g transform="translate(-36 -23)">
 <g transform="translate(49 24)">)_"
-         <<layer("scale","1 1;.65 .91;.9 1;.71 1.08;1 1",nap?2.8:.86)
-         <<layer("rotate","0;-8;0;9;0",nap?3.2:.86);
+         <<layer("scale","1 1;.65 .91;.9 1;.71 1.08;1 1",nap?2.8:dash?.39:.86)
+         <<layer("rotate","0;-8;0;9;0",nap?3.2:dash?.39:.86);
         if(interactive) o<<track("rotate","0;-17;17;-17;17;-15;15;-12;12;-8;8;0",1.22,{},"dash.click");
         o<<R"_(<g transform="translate(-49 -24)">
 <path fill="#a66aff" d="M47 22h5v-2h3v-2h3v-2h4v5h-1v3h-1v3h2v5h-4v-2h-3v-2h-3v-2h-5z"/>
@@ -89,21 +93,22 @@ struct Score {
         if(nap) o<<R"_(<path fill="#09090e" d="M-3 -1h1v1h4v-1h1v2H2v1h-4V1h-1z"/>)_";
         else {
             o<<track("scale","1 1;1 1;1 .13;1 .13;1 1;1 1;1 .14;1 1;1 1;1 .13;1 .13;1 1;1 1",
-                8.7,"0;.152;.162;.177;.191;.62;.633;.647;.67;.68;.697;.713;1");
-            o<<"<g>"<<track("scale","1 1;1 1;1 .14;1 .14;1 1;1 1",puff?4.1:12.7,puff?"0;.02;.04;.08;.11;1":"0;.277;.283;.297;.307;1");
+                eyelid_cycle,"0;.152;.162;.177;.191;.62;.633;.647;.67;.68;.697;.713;1");
+            o<<"<g>";
+            if(inflate_body)o<<track("scale","1 1;1 1;1 .14;1 .14;1 1;1 1",puff?4.1:12.7,puff?"0;.02;.04;.08;.11;1":"0;.277;.283;.297;.307;1");
             if(interactive) o<<track("scale","1 1;1 .12;1 .12;1 1;1 1",2.55,"0;.04;.16;.21;1",tap)
                 <<track("scale","1 1;1 .13;1 .13;1 1",4,"0;.052;.95;1",snooze);
             o<<R"_(<path fill="#09090e" d="M-3 -3h1v-1h4v1h1v5h-1v1h-4V2h-1z"/><g>)_"
-             <<track("opacity","1;0;1;0;1;0;1;1",8.7,"0;.159;.186;.628;.642;.675;.71;1",{},"discrete")
-             <<R"_(<path fill="white" d="M-2 -3h2v2h-2z">)_"
-             <<track("opacity","1;0;1;1",puff?4.1:12.7,puff?"0;.03;.09;1":"0;.28;.307;1",{},"discrete")
-             <<track("translate","0 0;0 0;1.7 .8;1.7 .8;0 0;0 0",6.3,"0;.26;.29;.48;.53;1");
+             <<track("opacity","1;0;1;0;1;0;1;1",eyelid_cycle,"0;.159;.186;.628;.642;.675;.71;1",{},"discrete")
+             <<R"_(<path fill="white" d="M-2 -3h2v2h-2z">)_";
+            if(inflate_body)o<<track("opacity","1;0;1;1",puff?4.1:12.7,puff?"0;.03;.09;1":"0;.28;.307;1",{},"discrete");
+            o<<track("translate","0 0;0 0;1.7 .8;1.7 .8;0 0;0 0",6.3,"0;.26;.29;.48;.53;1");
             if(interactive)o<<track("opacity","0;1",.46,"0;.92",tap,"discrete")
                             <<track("opacity","0;1",4,"0;.99",snooze,"discrete");
             o<<"</path></g></g>";
         }
         o<<R"_(</g></g><path fill="#09090e" d="M16 24h3v1h-3zM19 23h1v1h-1z">)_";
-        if(!nap) {
+        if(inflate_body) {
             const string smile="M16 24h3v1h-3zM19 23h1v1h-1z";
             const string oh="M16 23h3v3h-3zM19 24h1v1h-1z";
             o<<track("d",smile+";"+oh+";"+smile+";"+smile,puff?4.1:12.7,puff?"0;.05;.61;1":"0;.283;.45;1",{},"discrete");
@@ -114,7 +119,7 @@ struct Score {
          <<layer("scale","1 1;.75 .8;1 1;1.07 .83;1 1",nap?3.4:1.19)
          <<R"_(<path fill="#a66aff" d="M0 -1h2v-1h5v1h2v2H7v2H2V2H0z"/>
 <path fill="#7136be" d="M2 1h5v1H2z"/><path fill="#d1abff" d="M2 -1h4v1H2z"/></g></g></g></g>)_";
-        if(!nap) o<<"</g>";
+        if(inflate_body) o<<"</g>";
         o<<"</g>";
         if(interactive) o<<"</g></g></g>";
         o<<"</g></g>";
@@ -123,8 +128,8 @@ struct Score {
 
     // Turn via a front-facing drawing. Flipping only while the profile is
     // invisible avoids a one-pixel silhouette when the fish changes direction.
-    string turn(bool lane) const {
-        const double cycle=lane?14:19;
+    string turn(bool lane, double lane_cycle=14) const {
+        const double cycle=lane?lane_cycle:19;
         const string times=lane?"0;.224;.256;.724;.756;1":"0;.211;.239;.687;.715;1";
         std::ostringstream o;
         o<<"<g opacity=\"0\">"<<track("opacity","0;1;0;1;0;0",cycle,times,{},"discrete")
@@ -150,7 +155,7 @@ struct Score {
 
     string sprite(Mode mode) const {
         std::ostringstream o;
-        const bool lane=mode==Mode::swim;
+        const bool lane=mode==Mode::swim||mode==Mode::dash;
         if(mode==Mode::balloon) {
             o<<R"_(<path fill="#a66aff" d="M-46 -20H-4v2h2v2h2v17h2v2h3v2h4v2H3V6H0V5h-2v1h-44V4h-2V2h-2v-18h2v-2h2z"/>
 <path fill="#fff" d="M-46 -21H-4v2h2v2h2V0h2v2h3v2h4v2H3V5H0V4h-2v1h-44V3h-2V1h-2v-18h2v-2h2z"/>
@@ -158,7 +163,10 @@ struct Score {
 <path fill="#a66aff" d="M51 -19h1v1h1v1h-1v1h-1v-1h-1v-1h1z"><animate attributeName="opacity" values=".5;1;.5" dur=")_"<<sec(2)<<R"_(" repeatCount="indefinite"/></path>
 <g transform="translate(33 1)"><g transform="scale(.88)">)_";
         }
-        if(lane) {
+        if(mode==Mode::dash) {
+            o<<layer("translate","0 0;-64 -4;-68 -3;-68 -3;-58 1;0 1;64 4;68 3;68 3;58 0;0 0",
+                     5.6,"0;.115;.22;.26;.395;.5;.615;.72;.76;.895;1")<<turn(true,5.6);
+        } else if(lane) {
             o<<layer("translate","0 0;-58 2;-68 -2;-68 -2;-54 -4;0 0;58 3;68 1;68 1;54 -3;0 0",14,"0;.18;.22;.26;.3;.5;.68;.72;.76;.8;1")
              <<turn(true);
         }
@@ -177,17 +185,18 @@ struct Score {
 inline std::string svg(Options options = {}) {
     if(!std::isfinite(options.speed)||options.speed<.1||options.speed>5.)
         throw std::invalid_argument("speed must be in [0.1,5]");
-    bool lane=options.mode==Mode::swim;
+    bool lane=options.mode==Mode::swim||options.mode==Mode::dash;
     detail::Score score{options.speed,options.mode==Mode::still,false};
-    std::string box=lane?"-108 -38 216 76":options.mode==Mode::balloon?"-58 -31 122 62":"-34 -34 68 68";
+    std::string box=lane?"-108 -38 216 76":options.mode==Mode::balloon?
+        (options.mirror?"-64 -31 122 62":"-58 -31 122 62"):"-34 -34 68 68";
     return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\""+box+
         "\" role=\"img\" shape-rendering=\"crispEdges\"><title>FUGU</title><g transform=\"scale("+
         (options.mirror?"-1":"1")+" 1)\">"+score.sprite(options.mode)+"</g></svg>\n";
 }
 
 // A short, single-line UTF-8 caption. Keep the speech balloon empty by default.
-inline std::string balloon(const std::string& caption = {}, double speed = 1) {
-    auto art = svg({Mode::balloon,speed});
+inline std::string balloon(const std::string& caption = {}, double speed = 1, bool mirror = false) {
+    auto art = svg({Mode::balloon,speed,mirror});
     if(caption.empty())return art;
     std::string escaped;
     unsigned count=0;
@@ -202,7 +211,7 @@ inline std::string balloon(const std::string& caption = {}, double speed = 1) {
     if(count>12)throw std::invalid_argument("caption must fit in 12 characters");
     int size=count<=5?7:count<=6?6:count<=8?5:count<=10?4:3;
     art.insert(art.rfind("</svg>"),
-        "<text x=\"-25\" y=\"-8\" text-anchor=\"middle\" dominant-baseline=\"central\" "
+        std::string("<text x=\"")+(mirror?"25":"-25")+"\" y=\"-8\" text-anchor=\"middle\" dominant-baseline=\"central\" "
         "font-weight=\"bold\" font-family=\"sans-serif\" fill=\"#09090e\" font-size=\""+
         std::to_string(size)+"\">"+escaped+"</text>");
     return art;

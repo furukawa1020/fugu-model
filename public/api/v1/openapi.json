@@ -1,0 +1,81 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FUGU",
+    "version": "1.0.0",
+    "description": "GitHub Pages serves preset images and JSON by path. The two render operations require the C++ server (make serve)."
+  },
+  "servers": [
+    {"url": "https://furukawa1020.github.io/fugu-model/api/v1", "description": "Public presets"},
+    {"url": "http://127.0.0.1:8787/api/v1", "description": "Local C++ server"}
+  ],
+  "paths": {
+    "/index.json": {"get": {
+      "operationId": "listActions", "summary": "List the eight available actions",
+      "responses": {"200": {"description": "Action URLs and metadata links", "content": {"application/json": {"schema": {
+        "type":"object","required":["version","base","actions","model"],
+        "properties":{"version":{"type":"integer"},"base":{"type":"string","format":"uri"},"model":{"type":"string","format":"uri"},"openapi":{"type":"string","format":"uri"},
+          "actions":{"type":"object","additionalProperties":{"type":"object","properties":{"url":{"type":"string","format":"uri"},"metadata":{"type":"string","format":"uri"}}}}}
+      }}}}}
+    }},
+    "/3d.json": {"get": {
+      "operationId": "getModel", "summary": "Find the GLB model, clips and transparent WebP previews",
+      "responses": {"200":{"description":"3D assets","content":{"application/json":{"schema":{"type":"object","properties":{
+        "url":{"type":"string","format":"uri"},"clips":{"type":"array","items":{"type":"string"}},"previews":{"type":"object","additionalProperties":{"type":"string","format":"uri"}}
+      }}}}}}
+    }},
+    "/{mode}.json": {"get": {
+      "operationId":"getAction","summary":"Look up image URLs by speed and initial direction",
+      "parameters":[{"$ref":"#/components/parameters/Mode"}],
+      "responses":{"200":{"description":"The still image has only the normal preset.","content":{"application/json":{"schema":{
+        "type":"object","properties":{"mode":{"$ref":"#/components/schemas/Action"},"url":{"type":"string","format":"uri"},"animated":{"type":"boolean"},
+        "variants":{"type":"object","additionalProperties":{"type":"object","properties":{"speed":{"type":"number"},"left":{"type":"string","format":"uri"},"right":{"type":"string","format":"uri"}}}}}
+      }}}},"404":{"description":"Unknown action"}}
+    }},
+    "/{mode}.svg": {"get": {
+      "operationId":"getDefaultSprite","summary":"Get an SVG at normal speed facing left",
+      "parameters":[{"$ref":"#/components/parameters/Mode"}],
+      "responses":{"200":{"$ref":"#/components/responses/Sprite"},"404":{"description":"Unknown action"}}
+    }},
+    "/{mode}/{pace}/{direction}.svg": {"get": {
+      "operationId":"getSprite","summary":"Get a transparent SVG for the selected preset",
+      "parameters":[
+        {"$ref":"#/components/parameters/Mode"},
+        {"name":"pace","in":"path","required":true,"description":"0.5x, 1x or 2x. Use normal for still.","schema":{"type":"string","enum":["slow","normal","fast"]}},
+        {"name":"direction","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Direction"}}
+      ],
+      "responses":{"200":{"$ref":"#/components/responses/Sprite"},"404":{"description":"Unknown preset"}}
+    }},
+    "/render.svg": {
+      "servers":[{"url":"http://127.0.0.1:8787/api/v1"}],
+      "get":{"operationId":"renderSvg","summary":"Render a custom SVG with the C++ server",
+        "parameters":[{"$ref":"#/components/parameters/CustomMode"},{"$ref":"#/components/parameters/Speed"},{"$ref":"#/components/parameters/Direction"},{"$ref":"#/components/parameters/Text"}],
+        "responses":{"200":{"$ref":"#/components/responses/Sprite"},"400":{"$ref":"#/components/responses/Invalid"}}}
+    },
+    "/render.json": {
+      "servers":[{"url":"http://127.0.0.1:8787/api/v1"}],
+      "get":{"operationId":"renderJson","summary":"Render a custom SVG string in JSON with the C++ server",
+        "parameters":[{"$ref":"#/components/parameters/CustomMode"},{"$ref":"#/components/parameters/Speed"},{"$ref":"#/components/parameters/Direction"},{"$ref":"#/components/parameters/Text"}],
+        "responses":{"200":{"description":"SVG and render parameters","content":{"application/json":{"schema":{"type":"object","properties":{
+          "mode":{"$ref":"#/components/schemas/Action"},"speed":{"type":"number"},"direction":{"$ref":"#/components/schemas/Direction"},"contentType":{"type":"string"},"svg":{"type":"string"}
+        }}}}},"400":{"$ref":"#/components/responses/Invalid"}}}
+    }
+  },
+  "components": {
+    "schemas":{
+      "Action":{"type":"string","enum":["pet","swim","puff","blink","dash","sleep","balloon","still"]},
+      "Direction":{"type":"string","enum":["left","right"]}
+    },
+    "parameters":{
+      "Mode":{"name":"mode","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Action"}},
+      "CustomMode":{"name":"mode","in":"query","description":"Defaults to pet, or balloon when text is provided.","schema":{"$ref":"#/components/schemas/Action"}},
+      "Speed":{"name":"speed","in":"query","schema":{"type":"number","minimum":0.1,"maximum":5,"default":1}},
+      "Direction":{"name":"direction","in":"query","description":"Initial direction, defaults to left.","schema":{"$ref":"#/components/schemas/Direction"}},
+      "Text":{"name":"text","in":"query","description":"Single-line UTF-8 caption. Only valid for balloon.","schema":{"type":"string","maxLength":12}}
+    },
+    "responses":{
+      "Sprite":{"description":"Self-contained SVG","content":{"image/svg+xml":{"schema":{"type":"string","format":"binary"}}}},
+      "Invalid":{"description":"Invalid parameter","content":{"application/json":{"schema":{"type":"object","properties":{"error":{"type":"string"}}}}}}
+    }
+  }
+}
